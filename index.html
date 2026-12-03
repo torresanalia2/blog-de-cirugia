@@ -1165,6 +1165,24 @@ body.en-inicio.desplazado .top { background: rgba(10, 10, 10, .94); border-botto
 .rot-vid figcaption { margin-top: .65rem; text-align: center; font-weight: 600; font-family: var(--f-ui); }
 .rot-collage img, .rot-collage .foto-vacia { display: block; width: 100%; border-radius: 18px; }
 .rot-collage .foto-vacia { height: 220px; min-height: 0; box-sizing: border-box; }
+.trabajos-abiertos { display: grid; gap: 1.4rem; }
+.trabajo-c { list-style: none; border-radius: 26px; padding: 1.4rem 1.6rem 1.6rem; display: grid; gap: 1.1rem; }
+.trabajo-c.tc-0 { background: color-mix(in srgb, var(--musgo) 24%, var(--bg)); }
+.trabajo-c.tc-1 { background: color-mix(in srgb, var(--escrub) 24%, var(--bg)); }
+.trabajo-c.tc-2 { background: color-mix(in srgb, var(--coral) 24%, var(--bg)); }
+.trabajo-tt { margin: 0; font-family: var(--f-ui); font-size: 1.25rem; font-weight: 700; color: var(--tinta); }
+.trabajo-c .cuerpo p { margin: 0 0 .5rem; }
+.trabajo-pend { margin: 0; color: var(--muted); font-size: .95rem; }
+.trabajo-c .tall-pdf, .trabajo-c .tall-yt { margin: 0; }
+.pdf-nota { margin: .4rem 0 -.4rem; font-weight: 600; color: var(--pizarra); font-family: var(--f-ui); }
+@media (max-width: 600px) { .trabajo-c { padding: 1.1rem 1rem 1.2rem; } }
+.pdf-vertical { max-width: 560px; margin-inline: auto; width: 100%; }
+.vplay-wrap { position: relative; display: block; }
+.rot-media .vplay-wrap { position: absolute; inset: 0; }
+.vplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 68px; height: 68px; border-radius: 50%; border: 0; padding: 0; background: rgba(20, 20, 20, .55); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 2; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); transition: background .15s, transform .15s; }
+.vplay:hover, .vplay:focus-visible { background: rgba(20, 20, 20, .75); transform: translate(-50%, -50%) scale(1.06); }
+.vplay svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
+.vplay-wrap.sonando .vplay { display: none; }
 </style>
 </head>
 <body>
@@ -1724,8 +1742,8 @@ Con el **Dr. Adrián Rujano** practicamos el ultrasonido del paciente con trauma
 const ROTACION = {
   hospital: "Hospital Susana Jones",
   bitacoraIndividual: "",   // nombre del PDF, por ejemplo "bitacora-individual.pdf"
-  bitacoraGrupal: "",       // nombre del PDF, por ejemplo "bitacora-grupal.pdf"
-  collage: "",              // nombre de la imagen, por ejemplo "collage-grupal.jpg"
+  bitacoraGrupal: [{ pdf: "rot-bitacora-grupal-1.pdf", nota: "Parte 1 (páginas 1 a 220)" }, { pdf: "rot-bitacora-grupal-2.pdf", nota: "Parte 2 (páginas 221 a 441)" }],
+  collage: "rot-collage-grupal.pdf",   // PDF o imagen
   videos: [
     { titulo: "Enguantado abierto", src: "rot-enguantado-abierto.mp4", poster: "rot-enguantado-abierto.jpg" },
     { titulo: "Enguantado cerrado autónomo", src: "", poster: "" },
@@ -1752,7 +1770,7 @@ const MULTIMEDIA = [
 const TRABAJOS = [
   { titulo: "Póster", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
   { titulo: "Caso clínico", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
-  { titulo: "Webinars del grupo", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
+  { titulo: "Webinars del grupo", descripcion: "**Errores críticos en el abordaje del íleo mecánico en urgencias.** Grupo #8 Panamá, con el asesor Dr. Mauricio Rodríguez.", fecha: "", archivo: "trabajo-webinar.pdf", youtube: "https://youtu.be/oS6f7bACGJU", enlace: "", fotos: [] },
   { titulo: "Collage fotográfico del grupo", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
 ];
 
@@ -2481,6 +2499,65 @@ const EXTRAS = [
     return cab("Talleres", "Lo que practicamos con las manos. Toca un taller para ver lo que hicimos.") + '<div class="wrap pagina">' + cuerpo + "</div>";
   }
 
+  function pdfFig(url, titulo) {
+    return '<figure class="res-hoja res-pdf tall-pdf pdfv" data-pdf="' + esc(url) + '" data-titulo="' + esc(titulo) + '">' +
+      '<div class="hp"><button type="button" class="res-hoja-img hp-vista tall-pdf-vista" data-tgrande aria-label="Ver en grande"><canvas width="1280" height="960" role="img" aria-label="' + esc(titulo) + '"></canvas><span class="hp-cargando">Cargando…</span></button>' +
+      '<button type="button" class="hp-flecha hp-ant" data-paso="-1" aria-label="Página anterior" disabled>‹</button><button type="button" class="hp-flecha hp-sig" data-paso="1" aria-label="Página siguiente" disabled>›</button></div>' +
+      '<figcaption class="tall-pdf-pie"><span class="hp-cont" aria-live="polite"></span><button type="button" class="tall-grande" data-tgrande><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver en grande</button></figcaption></figure>';
+  }
+  // Lista de PDF de un apartado: "archivo.pdf" o [{ pdf: "parte1.pdf", nota: "Parte 1" }, ...]
+  function pdfsHtml(arch, titulo) {
+    if (!arch || typeof abrirPdf !== "function") return "";
+    const lista = (Array.isArray(arch) ? arch : [arch]).map((x) => (typeof x === "string" ? { pdf: x } : x)).filter((x) => x && x.pdf);
+    return lista.map((x) => (x.nota ? '<p class="pdf-nota">' + esc(x.nota) + "</p>" : "") + pdfFig(ruta(x.pdf), titulo + (x.nota ? " · " + x.nota : ""))).join("");
+  }
+  function ytHtml(u) {
+    const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/.exec(String(u || ""));
+    if (!m) return "";
+    if (typeof abrirPdf !== "function") return '<p><a class="btn" href="https://youtu.be/' + m[1] + '" target="_blank" rel="noopener">Ver el video en YouTube <span aria-hidden="true">→</span></a></p>';
+    return '<figure class="tall-fig tall-yt"><iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" title="Video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></figure>';
+  }
+  function bindPdfs() {
+    if (typeof abrirPdf !== "function") return;
+    $$(".pdfv").forEach((fig) => {
+      const url = fig.getAttribute("data-pdf"), titulo = fig.getAttribute("data-titulo"), cv = fig.querySelector("canvas");
+      cv._pdf = url;
+      let N = 1, k = 0;
+      const pintar = (d) => {
+        moverPagina(cv, k, N, d);
+        fig.querySelector(".hp-cont").textContent = "Página " + (k + 1) + " de " + N;
+        fig.querySelector(".hp-ant").disabled = k === 0;
+        fig.querySelector(".hp-sig").disabled = k >= N - 1;
+      };
+      const ir = (d) => { const nk = Math.max(0, Math.min(N - 1, k + d)); if (nk !== k) { k = nk; pintar(d); } };
+      fig.querySelectorAll("[data-paso]").forEach((b) => b.addEventListener("click", () => ir(Number(b.getAttribute("data-paso")))));
+      deslizar(fig.querySelector(".hp"), ir);
+      fig.querySelectorAll("[data-tgrande]").forEach((b) => b.addEventListener("click", () => abrirHoja(url, titulo, N, k, null, (kk) => { if (kk !== k) { k = kk; pintar(); } })));
+      abrirPdf(url).then((pdf) => {
+        N = pdf.numPages;
+        pdf.getPage(1).then((pg) => { const v = pg.getViewport({ scale: 1 }); fig.querySelector(".hp-vista").style.aspectRatio = v.width + " / " + v.height; if (v.height > v.width) fig.classList.add("pdf-vertical"); pintar(); });
+      }).catch(() => pintar());
+    });
+  }
+
+  function ponerPlays() {
+    $$("video").forEach((v) => {
+      if (v.dataset.pp) return;
+      v.dataset.pp = "1";
+      const w = document.createElement("span");
+      w.className = "vplay-wrap";
+      v.parentNode.insertBefore(w, v);
+      w.appendChild(v);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "vplay"; b.setAttribute("aria-label", "Reproducir video");
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      w.appendChild(b);
+      b.addEventListener("click", () => { v.play(); });
+      const upd = () => w.classList.toggle("sonando", !v.paused);
+      v.addEventListener("play", upd); v.addEventListener("pause", upd); v.addEventListener("ended", upd);
+    });
+  }
+
   function bindTaller(n) {
     const t = TALLERES[n - 1], fig = $(".tall-pdf");
     if (!t || !t.presentacion || !fig || typeof abrirPdf !== "function") return;
@@ -2572,8 +2649,11 @@ const EXTRAS = [
   /* ---------- ROTACIONES ---------- */
   function viewRotaciones() {
     const R = ROTACION;
-    const doc = (titulo, archivo, vacio) => '<div class="bloque"><h3 class="mini">' + esc(titulo) + "</h3>" +
-      visorSlot({ archivo: archivo, titulo: titulo, vacio: archivo ? "" : vacio }) + "</div>";
+    const doc = (titulo, archivo, vacio) => {
+      if (!archivo) return '<div class="bloque"><h3 class="mini">' + esc(titulo) + '</h3><p class="trabajo-pend">' + esc(vacio) + "</p></div>";
+      const h = /\.pdf$/i.test(String(archivo)) || Array.isArray(archivo) ? pdfsHtml(archivo, titulo) : '<div class="rot-collage">' + imgHtml(archivo, titulo) + "</div>";
+      return h ? '<div class="bloque"><h3 class="mini">' + esc(titulo) + "</h3>" + h + "</div>" : "";
+    };
     const vids = (R.videos || []).map((v) => {
       let media;
       if (v.src) media = '<video controls preload="none" playsinline' + (v.poster ? ' poster="' + esc(ruta(v.poster)) + '"' : "") + ' src="' + esc(ruta(v.src)) + '"></video>';
@@ -2584,7 +2664,7 @@ const EXTRAS = [
     const cuerpo =
       doc("Bitácora individual", R.bitacoraIndividual, "La bitácora individual todavía no está subida.") +
       doc("Bitácora grupal", R.bitacoraGrupal, "La bitácora grupal todavía no está subida.") +
-      '<div class="bloque"><h3 class="mini">Collage grupal</h3><div class="rot-collage">' + imgHtml(R.collage, "Collage grupal", "Aquí va el collage grupal") + "</div></div>" +
+      doc("Collage grupal", R.collage, "El collage grupal todavía no está subido.") +
       '<div class="bloque"><h3 class="mini">Videos</h3><div class="rot-vids">' + vids + "</div></div>";
     return (
       cab("Rotaciones", "Mi paso por el " + esc(R.hospital) + ".") +
@@ -2593,6 +2673,7 @@ const EXTRAS = [
   }
 
   function bindRotaciones() {
+    bindPdfs();
     $$(".tabs button").forEach((b) => b.addEventListener("click", () => { rotTab = Number(b.getAttribute("data-s")); render(false); }));
   }
 
@@ -2625,17 +2706,15 @@ const EXTRAS = [
 
   /* ---------- TRABAJOS ---------- */
   function viewTrabajos() {
-    let cuerpo;
-    if (!TRABAJOS.length) {
-      cuerpo = '<ul class="trabajos">' + [1, 2, 3].map(() => '<li class="trabajo vacio-t"><span>Aquí va tu próximo trabajo</span></li>').join("") + "</ul>";
-    } else {
-      cuerpo = '<ul class="trabajos">' + TRABAJOS.map((t) =>
-        '<li class="trabajo"><details><summary><span class="tt">' + esc(t.titulo) + "</span>" + (t.fecha ? '<span class="pill peq">' + esc(t.fecha) + "</span>" : "") + "</summary>" +
-        '<div class="tc">' + (t.descripcion ? '<div class="cuerpo">' + fmt(t.descripcion) + "</div>" : "") +
-        visorSlot({ archivo: t.archivo, enlace: t.enlace, titulo: t.titulo, vacio: (t.archivo || t.enlace) ? "" : "El documento de este trabajo todavía no está subido." }) +
-        galeria(t.fotos, 0, t.titulo) + "</div></details></li>"
-      ).join("") + "</ul>";
-    }
+    const hayVisor = typeof abrirPdf === "function";
+    const cuerpo = '<ul class="trabajos trabajos-abiertos">' + TRABAJOS.map((t, i) => {
+      const docs = pdfsHtml(t.archivo, t.titulo), vid = ytHtml(t.youtube);
+      const pendiente = !t.archivo && !t.youtube && !(t.fotos || []).length;
+      return '<li class="trabajo-c tc-' + (i % 3) + '"><h2 class="trabajo-tt">' + esc(t.titulo) + "</h2>" +
+        (t.descripcion ? '<div class="cuerpo">' + fmt(t.descripcion) + "</div>" : "") +
+        docs + vid + galeria(t.fotos || [], 0, t.titulo) +
+        (pendiente ? '<p class="trabajo-pend">Todavía no está subido.</p>' : "") + "</li>";
+    }).join("") + "</ul>";
     return cab("Trabajos", "Los trabajos y casos que he entregado en la materia.") + '<div class="wrap pagina">' + cuerpo + "</div>";
   }
 
@@ -2693,7 +2772,7 @@ const EXTRAS = [
     else if (ruta0 === "taller") { const n = Number(r.parts[1]); html = viewTaller(n); despues = () => bindTaller(n); const tt = TALLERES[n - 1]; titulo = t(tt ? tt.tema : "Talleres"); }
     else if (ruta0 === "rotaciones" || ruta0 === "rotacion") { html = viewRotaciones(); despues = bindRotaciones; titulo = t("Rotaciones"); }
     else if (ruta0 === "multimedia") { html = viewMultimedia(); despues = bindMultimedia; titulo = t("Multimedia"); }
-    else if (ruta0 === "trabajos") { html = viewTrabajos(); titulo = t("Trabajos"); }
+    else if (ruta0 === "trabajos") { html = viewTrabajos(); despues = bindPdfs; titulo = t("Trabajos"); }
     else if (ruta0 === "extras") { html = viewExtras(); titulo = t("Extras"); }
     else { html = viewNoEncontrado(); }
 
@@ -2704,6 +2783,7 @@ const EXTRAS = [
     document.title = titulo;
     marcarNav();
     if (despues) despues();
+    ponerPlays();
     $$(".visor").forEach(montarVisor);
     if (scroll !== false) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); }
     alScroll();
