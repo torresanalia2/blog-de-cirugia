@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light only">
   <title>Blog de Cirugía - Analia Torres</title>
   <meta name="description" content="Resúmenes de clase, talleres y diario de rotación de Cirugía. Universidad de Panamá, Facultad de Medicina.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23ffe847'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='%23171a52' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%235cae82'/%3E%3Cg transform='rotate(-35 32 32)' stroke='%231f5c3c' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M33 26.5 H43 C52 26.5 58 29.5 60 33.5 C51 37.5 42 37.5 33 37.5 Z' fill='%23dcebe3'/%3E%3Crect x='5' y='26.5' width='29' height='11' rx='5.5' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1150,6 +1150,21 @@ body.en-inicio.desplazado .top { background: rgba(10, 10, 10, .94); border-botto
 .tall-fig.chica { width: 100%; max-width: 290px; margin-inline: auto; }
 .tall-fila .tall-fig.chica { justify-self: center; }
 .tall-pie { width: 0; min-width: 100%; margin-top: .65rem; text-align: center; font-size: .92rem; line-height: 1.45; color: var(--muted); }
+.pf-ojo { font-size: .8rem; }
+.pf-sub { font-size: 1.7rem; }
+@media (max-width: 1000px) {
+  .pf-ojo { font-size: max(.58rem, 1.3vw); }
+  .pf-sub { font-size: max(.9rem, 2.75vw); }
+}
+.rot-vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.4rem; }
+.rot-vid { margin: 0; }
+@media (max-width: 600px) { .rot-vids { grid-template-columns: 1fr 1fr; gap: 1rem; } .rot-vid figcaption { font-size: .9rem; } }
+.rot-media { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 24px rgba(20, 25, 15, .14); }
+.rot-media video, .rot-media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #111; }
+.rot-media .foto-vacia { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; box-sizing: border-box; }
+.rot-vid figcaption { margin-top: .65rem; text-align: center; font-weight: 600; font-family: var(--f-ui); }
+.rot-collage img, .rot-collage .foto-vacia { display: block; width: 100%; border-radius: 18px; }
+.rot-collage .foto-vacia { height: 220px; min-height: 0; box-sizing: border-box; }
 </style>
 </head>
 <body>
@@ -1566,11 +1581,11 @@ Practicamos la sutura con instrumentos:
 - Colchonero vertical u horizontal.
 - Sutura continua simple.
 
+[[foto 3 ancha]]
+
 [[youtube]]
 
-[[presentacion]]
-
-[[foto 3 ancha]]`,
+[[presentacion]]`,
     presentacion: { encabezado: "Presentación de la Dra. Debbie Wong", sub: "", titulo: "Taller de nudos y suturas", pdf: "taller-suturas.pdf", nota: "La presentación completa (39 diapositivas)" },
     youtube: { id: "TFwFMav_cpE", url: "https://youtu.be/TFwFMav_cpE", titulo: "Video de suturas básicas para cirugía" },
     pies: { 1: "Mi compañero y yo en la estación de nudos quirúrgicos." },
@@ -1708,15 +1723,16 @@ Con el **Dr. Adrián Rujano** practicamos el ultrasonido del paciente con trauma
 /* ---------- Rotaciones ---------- */
 const ROTACION = {
   hospital: "Hospital Susana Jones",
-  bitacora: { archivo: "", enlace: "" },   // vacío = usa bitacora-completa.pdf si existe
-  fotos: [],                                // fotos generales de toda la rotación
-  // Cuando sepas por qué servicio vas a rotar, cambia "Servicio por definir".
-  semanas: [
-    { servicio: "Servicio por definir", nota: "", archivo: "", enlace: "", fotos: [] },
-    { servicio: "Servicio por definir", nota: "", archivo: "", enlace: "", fotos: [] },
-    { servicio: "Servicio por definir", nota: "", archivo: "", enlace: "", fotos: [] },
-    { servicio: "Servicio por definir", nota: "", archivo: "", enlace: "", fotos: [] },
+  bitacoraIndividual: "",   // nombre del PDF, por ejemplo "bitacora-individual.pdf"
+  bitacoraGrupal: "",       // nombre del PDF, por ejemplo "bitacora-grupal.pdf"
+  collage: "",              // nombre de la imagen, por ejemplo "collage-grupal.jpg"
+  videos: [
+    { titulo: "Enguantado abierto", src: "rot-enguantado-abierto.mp4", poster: "rot-enguantado-abierto.jpg" },
+    { titulo: "Enguantado cerrado autónomo", src: "", poster: "" },
+    { titulo: "Enguantado cerrado asistido", src: "", poster: "" },
+    { titulo: "Lavado de manos", src: "rot-lavado-manos.mp4", poster: "rot-lavado-manos.jpg" },
   ],
+  semanas: [{}, {}, {}, {}],
 };
 
 
@@ -1734,7 +1750,10 @@ const MULTIMEDIA = [
    { titulo: "Caso clínico de apendicitis", descripcion: "De qué trata.", fecha: "Septiembre 2026",
      archivo: "trabajo-apendicitis.pdf", enlace: "", fotos: [] } */
 const TRABAJOS = [
-  // { titulo: "", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
+  { titulo: "Póster", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
+  { titulo: "Caso clínico", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
+  { titulo: "Webinars del grupo", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
+  { titulo: "Collage fotográfico del grupo", descripcion: "", fecha: "", archivo: "", enlace: "", fotos: [] },
 ];
 
 
@@ -2552,26 +2571,23 @@ const EXTRAS = [
 
   /* ---------- ROTACIONES ---------- */
   function viewRotaciones() {
-    const sems = ROTACION.semanas;
-    if (rotTab > sems.length) rotTab = 0;
-    const tabs = ['<button type="button" role="tab" data-s="0" aria-selected="' + (rotTab === 0) + '">Toda la rotación</button>']
-      .concat(sems.map((s, i) => '<button type="button" role="tab" data-s="' + (i + 1) + '" aria-selected="' + (i + 1 === rotTab) + '">Semana ' + (i + 1) + "</button>")).join("");
-
-    let cuerpo;
-    if (rotTab === 0) {
-      const b = ROTACION.bitacora || {};
-      cuerpo = '<div class="tit"><h2>Bitácora completa</h2><p class="sub">' + esc(ROTACION.hospital) + "</p></div>" +
-        '<div class="bloque">' + visorSlot({ archivo: b.archivo, enlace: b.enlace, auto: "bitacora-completa.pdf", titulo: "Bitácora de rotación", vacio: "La bitácora completa todavía está en preparación." }) + "</div>" +
-        '<div class="bloque"><h3 class="mini">Fotos de la rotación</h3>' + galeria(ROTACION.fotos, 3, "Rotación") + "</div>";
-    } else {
-      const w = sems[rotTab - 1] || {};
-      cuerpo = '<div class="tit"><h2>Semana ' + rotTab + '</h2><p class="sub">' + esc(w.servicio || "Servicio por definir") + "</p></div>" +
-        (w.nota ? '<div class="cuerpo bloque">' + fmt(w.nota) + "</div>" : "") +
-        '<div class="bloque">' + visorSlot({ archivo: w.archivo, enlace: w.enlace, auto: "bitacora-semana-" + rotTab + ".pdf", titulo: "Bitácora de la semana " + rotTab, vacio: "La bitácora de esta semana todavía está en preparación." }) + "</div>" +
-        '<div class="bloque"><h3 class="mini">Fotos de la semana</h3>' + galeria(w.fotos, 3, "Semana " + rotTab) + "</div>";
-    }
+    const R = ROTACION;
+    const doc = (titulo, archivo, vacio) => '<div class="bloque"><h3 class="mini">' + esc(titulo) + "</h3>" +
+      visorSlot({ archivo: archivo, titulo: titulo, vacio: archivo ? "" : vacio }) + "</div>";
+    const vids = (R.videos || []).map((v) => {
+      let media;
+      if (v.src) media = '<video controls preload="none" playsinline' + (v.poster ? ' poster="' + esc(ruta(v.poster)) + '"' : "") + ' src="' + esc(ruta(v.src)) + '"></video>';
+      else if (v.poster) media = '<img src="' + esc(ruta(v.poster)) + '" alt="' + esc(v.titulo) + '" loading="lazy">';
+      else media = fotoVacia("Video pendiente");
+      return '<figure class="rot-vid"><div class="rot-media">' + media + "</div><figcaption>" + esc(v.titulo) + "</figcaption></figure>";
+    }).join("");
+    const cuerpo =
+      doc("Bitácora individual", R.bitacoraIndividual, "La bitácora individual todavía no está subida.") +
+      doc("Bitácora grupal", R.bitacoraGrupal, "La bitácora grupal todavía no está subida.") +
+      '<div class="bloque"><h3 class="mini">Collage grupal</h3><div class="rot-collage">' + imgHtml(R.collage, "Collage grupal", "Aquí va el collage grupal") + "</div></div>" +
+      '<div class="bloque"><h3 class="mini">Videos</h3><div class="rot-vids">' + vids + "</div></div>";
     return (
-      cab("Rotaciones", "Mi paso por el " + esc(ROTACION.hospital) + ", semana por semana.", '<div class="tabs" role="tablist" aria-label="Semanas de rotación">' + tabs + "</div>") +
+      cab("Rotaciones", "Mi paso por el " + esc(R.hospital) + ".") +
       '<div class="wrap pagina">' + cuerpo + '<p class="aviso"><b>Ojo con la privacidad.</b> Los casos están anonimizados: sin nombres, iniciales, camas ni datos que identifiquen a un paciente.</p></div>'
     );
   }
