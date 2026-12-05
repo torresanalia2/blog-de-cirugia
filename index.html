@@ -1742,7 +1742,7 @@ Con el **Dr. Adrián Rujano** practicamos el ultrasonido del paciente con trauma
 const ROTACION = {
   hospital: "Hospital Susana Jones",
   bitacoraIndividual: "",   // nombre del PDF, por ejemplo "bitacora-individual.pdf"
-  bitacoraGrupal: [{ pdf: "rot-bitacora-grupal-1.pdf", nota: "Parte 1 (páginas 1 a 220)" }, { pdf: "rot-bitacora-grupal-2.pdf", nota: "Parte 2 (páginas 221 a 441)" }],
+  bitacoraGrupal: "rot-bitacora-grupal.pdf",
   collage: "rot-collage-grupal.pdf",   // PDF o imagen
   videos: [
     { titulo: "Enguantado abierto", src: "rot-enguantado-abierto.mp4", poster: "rot-enguantado-abierto.jpg" },
@@ -2295,7 +2295,7 @@ const EXTRAS = [
       });
     }).catch(() => {
       const cargando = canvas.parentElement && canvas.parentElement.querySelector(".hp-cargando");
-      if (cargando) cargando.textContent = "No se pudo cargar el resumen. Revisa tu conexión y vuelve a abrir la clase.";
+      if (cargando) cargando.textContent = "No se pudo cargar el documento. Revisa tu conexión o que el archivo esté subido.";
     });
   }
   function moverPaginaPdf(canvas, k, d) {
