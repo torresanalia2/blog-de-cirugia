@@ -1159,8 +1159,8 @@ body.en-inicio.desplazado .top { background: rgba(10, 10, 10, .94); border-botto
 .rot-vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.4rem; }
 .rot-vid { margin: 0; }
 @media (max-width: 600px) { .rot-vids { grid-template-columns: 1fr 1fr; gap: 1rem; } .rot-vid figcaption { font-size: .9rem; } }
-.rot-media { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 24px rgba(20, 25, 15, .14); }
-.rot-media video, .rot-media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #111; }
+.rot-media { position: relative; aspect-ratio: 3 / 4; background: #1d1d1b; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 24px rgba(20, 25, 15, .14); }
+.rot-media video, .rot-media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; background: #1d1d1b; }
 .rot-media .foto-vacia { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; box-sizing: border-box; }
 .rot-vid figcaption { margin-top: .65rem; text-align: center; font-weight: 600; font-family: var(--f-ui); }
 .rot-collage img, .rot-collage .foto-vacia { display: block; width: 100%; border-radius: 18px; }
@@ -1208,6 +1208,7 @@ body.en-inicio.desplazado .top { background: rgba(10, 10, 10, .94); border-botto
   .rp-card { padding: 1.1rem 1rem 1.3rem; border-radius: 22px; }
   .rp-tt { font-size: 1.35rem; }
 }
+video:fullscreen, video:-webkit-full-screen { position: static !important; inset: auto !important; width: 100% !important; height: 100% !important; max-width: 100vw !important; max-height: 100vh !important; aspect-ratio: auto !important; object-fit: contain !important; border-radius: 0 !important; background: #000 !important; }
 </style>
 </head>
 <body>
@@ -1766,13 +1767,13 @@ Con el **Dr. Adrián Rujano** practicamos el ultrasonido del paciente con trauma
 /* ---------- Rotaciones ---------- */
 const ROTACION = {
   hospital: "Hospital Susana Jones",
-  bitacoraIndividual: "",   // nombre del PDF, por ejemplo "bitacora-individual.pdf"
+  bitacoraIndividual: "rot-bitacora-individual.pdf",
   bitacoraGrupal: "rot-bitacora-grupal.pdf",
   collage: "rot-collage-grupal.pdf",   // PDF o imagen
   videos: [
     { titulo: "Enguantado abierto", src: "rot-enguantado-abierto.mp4", poster: "rot-enguantado-abierto.jpg" },
-    { titulo: "Enguantado cerrado autónomo", src: "", poster: "" },
-    { titulo: "Enguantado cerrado asistido", src: "", poster: "" },
+    { titulo: "Enguantado cerrado autónomo", src: "rot-enguantado-cerrado-autonomo.mp4", poster: "rot-enguantado-cerrado-autonomo.jpg" },
+    { titulo: "Enguantado cerrado asistido", src: "rot-enguantado-cerrado-asistido.mp4", poster: "rot-enguantado-cerrado-asistido.jpg" },
     { titulo: "Lavado de manos", src: "rot-lavado-manos.mp4", poster: "rot-lavado-manos.jpg" },
   ],
   semanas: [{}, {}, {}, {}],
