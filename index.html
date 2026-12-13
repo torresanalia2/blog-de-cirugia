@@ -1767,14 +1767,14 @@ Con el **Dr. Adrián Rujano** practicamos el ultrasonido del paciente con trauma
 /* ---------- Rotaciones ---------- */
 const ROTACION = {
   hospital: "Hospital Susana Jones",
-  bitacoraIndividual: "rot-bitacora-individual.pdf",
+  bitacoraIndividual: "rot-bitacora-individual.pdf?v=2",
   bitacoraGrupal: "rot-bitacora-grupal.pdf",
   collage: "rot-collage-grupal.pdf",   // PDF o imagen
   videos: [
-    { titulo: "Enguantado abierto", src: "rot-enguantado-abierto.mp4?v=2", poster: "rot-enguantado-abierto.jpg?v=2" },
-    { titulo: "Enguantado cerrado autónomo", src: "rot-enguantado-cerrado-autonomo.mp4?v=2", poster: "rot-enguantado-cerrado-autonomo.jpg?v=2" },
-    { titulo: "Enguantado cerrado asistido", src: "rot-enguantado-cerrado-asistido.mp4?v=2", poster: "rot-enguantado-cerrado-asistido.jpg?v=2" },
-    { titulo: "Lavado de manos", src: "rot-lavado-manos.mp4?v=2", poster: "rot-lavado-manos.jpg?v=2" },
+    { titulo: "Enguantado abierto", src: "rot-enguantado-abierto.mp4?v=3", poster: "rot-enguantado-abierto.jpg?v=2" },
+    { titulo: "Enguantado cerrado autónomo", src: "rot-enguantado-cerrado-autonomo.mp4?v=3", poster: "rot-enguantado-cerrado-autonomo.jpg?v=2" },
+    { titulo: "Enguantado cerrado asistido", src: "rot-enguantado-cerrado-asistido.mp4?v=3", poster: "rot-enguantado-cerrado-asistido.jpg?v=2" },
+    { titulo: "Lavado de manos", src: "rot-lavado-manos.mp4?v=3", poster: "rot-lavado-manos.jpg?v=2" },
   ],
   semanas: [{}, {}, {}, {}],
 };
@@ -2295,7 +2295,7 @@ const EXTRAS = [
   const pdfAbiertos = {};
   function abrirPdf(url) {
     if (!pdfAbiertos[url]) pdfAbiertos[url] = cargarPdfjs().then((lib) => lib.getDocument({
-      url, cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/",
+      url, cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/", disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144,
     }).promise).catch((e) => { delete pdfAbiertos[url]; throw e; });
     return pdfAbiertos[url];
   }
@@ -2545,7 +2545,7 @@ const EXTRAS = [
   }
   function bindPdfs() {
     if (typeof abrirPdf !== "function") return;
-    $$(".pdfv").forEach((fig) => {
+    const iniciar = (fig) => {
       const url = fig.getAttribute("data-pdf"), titulo = fig.getAttribute("data-titulo"), cv = fig.querySelector("canvas");
       cv._pdf = url;
       let N = 1, k = 0;
@@ -2563,7 +2563,13 @@ const EXTRAS = [
         N = pdf.numPages;
         pdf.getPage(1).then((pg) => { const v = pg.getViewport({ scale: 1 }); fig.querySelector(".hp-vista").style.aspectRatio = v.width + " / " + v.height; if (v.height > v.width) fig.classList.add("pdf-vertical"); pintar(); });
       }).catch(() => pintar());
-    });
+    };
+    const figs = $$(".pdfv");
+    if (!("IntersectionObserver" in window)) { figs.forEach(iniciar); return; }
+    const obs = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (en.isIntersecting) { obs.unobserve(en.target); iniciar(en.target); }
+    }), { rootMargin: "400px 0px" });
+    figs.forEach((f) => obs.observe(f));
   }
 
   function ponerPlays() {
@@ -2677,7 +2683,7 @@ const EXTRAS = [
     const R = ROTACION;
     const cuerpoDoc = (archivo, titulo, vacio) => {
       if (!archivo) return '<div class="rp-vacio"><span>' + esc(vacio) + "</span></div>";
-      if (/\.pdf$/i.test(String(archivo)) || Array.isArray(archivo)) return pdfsHtml(archivo, titulo);
+      if (/\.pdf(\?|$)/i.test(String(archivo)) || Array.isArray(archivo)) return pdfsHtml(archivo, titulo);
       return '<div class="rot-collage">' + imgHtml(archivo, titulo) + "</div>";
     };
     const tarjeta = (titulo, color, html, extra) => '<article class="rp-card ' + color + (extra ? " " + extra : "") + '"><h2 class="rp-tt">' + esc(titulo) + "</h2>" + html + "</article>";
