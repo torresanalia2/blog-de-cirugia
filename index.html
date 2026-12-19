@@ -1217,6 +1217,14 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
 .tr-nota { margin: .6rem 0 0; font-size: .92rem; color: var(--muted); }
 .tr-yt-vacio { aspect-ratio: 16 / 9; display: grid; place-items: center; padding: 1rem; text-align: center; border: 2px dashed color-mix(in srgb, var(--rp, var(--musgo)) 55%, transparent); border-radius: 18px; color: var(--muted); font-family: var(--f-ui); }
 @media (max-width: 760px) { .tr-partes { grid-template-columns: 1fr; } }
+.ex-ancho { grid-column: 1 / -1; }
+.ex-foto img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 10px 24px rgba(20, 25, 15, .14); }
+.ex-desc p { margin: 0 0 .7rem; }
+.ex-desc p:last-child { margin-bottom: 0; }
+.ex-cert-vacio { aspect-ratio: auto; height: 300px; }
+.ex-partes { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1.2rem; align-items: start; }
+.ex-partes .ex-foto img { height: 300px; object-fit: cover; }
+@media (max-width: 760px) { .ex-partes { grid-template-columns: 1fr 1fr; } .ex-partes .tr-parte:first-child { grid-column: 1 / -1; } .ex-partes .ex-foto img, .ex-cert-vacio { height: 220px; } }
 </style>
 </head>
 <body>
@@ -1822,7 +1830,15 @@ const TRABAJOS = [
    Lo que quieras: guías, algoritmos, resúmenes de otros temas, enlaces útiles, etc.
    { titulo: "Nudos quirúrgicos", descripcion: "Guía rápida.", foto: "nudos.jpg", archivo: "nudos.pdf", enlace: "" } */
 const EXTRAS = [
-  // { titulo: "", descripcion: "", foto: "", archivo: "", enlace: "" },
+  { titulo: "Asistencia al Congreso de Cirugía ASPACI 2026",
+    descripcion: `Asistí con mis compañeros al Congreso Nacional de Cirugía ASPACI 2026. Fueron tres días con más de 50 ponencias de profesores nacionales e internacionales, y tres precongresos con cirugía en vivo, donde se pudieron ver procedimientos complejos guiados en tiempo real por expertos. En total participaron 573 personas.
+
+Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con experiencia y ver de cerca las distintas áreas de la cirugía en las que nos podemos formar. En los stands también pudimos conocer tecnología quirúrgica: en uno nos enseñaron el uso de la cirugía robótica con un simulador.`,
+    partes: [
+      { sub: "Con mis compañeros en el congreso", foto: "extra-aspaci-grupo.jpg" },
+      { sub: "Cirugía robótica", foto: "extra-aspaci-robotica.jpg" },
+      { sub: "Certificado", certificado: "" },   // pon aquí el nombre del archivo del certificado (PDF o imagen)
+    ] },
 ];
 
 
@@ -2784,18 +2800,26 @@ const EXTRAS = [
 
   /* ---------- EXTRAS ---------- */
   function viewExtras() {
-    let cuerpo;
-    if (!EXTRAS.length) {
-      cuerpo = '<ul class="extras">' + [1, 2, 3].map(() => '<li class="extra"><div class="extra-f">' + fotoVacia("Aquí va tu foto") + '</div><div class="extra-t"><b>Aquí va un extra</b><span>Guías, algoritmos, enlaces útiles.</span></div></li>').join("") + "</ul>";
-    } else {
-      cuerpo = '<ul class="extras">' + EXTRAS.map((x) => {
-        const url = x.archivo ? ruta(x.archivo) : x.enlace ? esc(x.enlace) : "";
-        return '<li class="extra"><div class="extra-f">' + imgHtml(x.foto, x.titulo, "Aquí va tu foto") + '</div><div class="extra-t"><b>' + esc(x.titulo) + "</b>" +
-          (x.descripcion ? "<span>" + esc(x.descripcion) + "</span>" : "") + (url ? '<a class="btn peq" href="' + url + '" target="_blank" rel="noopener">Abrir</a>' : "") + "</div></li>";
-      }).join("") + "</ul>";
-    }
-    return cab("Extras", "Material aparte que me ha servido.") + '<div class="wrap pagina">' + cuerpo + "</div>";
+    if (!EXTRAS.length) return cab("Extras", "Material aparte que me ha servido.") + '<div class="wrap pagina rp-wrap"><p class="trabajo-pend">Todavía no hay nada aquí.</p></div>';
+    const sub = (x) => (x ? '<h3 class="tr-sub">' + esc(x) + "</h3>" : "");
+    const cuerpo = EXTRAS.map((t, i) => {
+      const ps = (t.partes || []).map((x) => {
+        let h = "";
+        if (x.foto) h = '<div class="ex-foto">' + imgHtml(x.foto, x.sub || t.titulo) + "</div>";
+        else if (x.pdf) h = pdfsHtml(x.pdf, x.sub || t.titulo);
+        else if ("certificado" in x) {
+          if (!x.certificado) h = '<div class="tr-yt-vacio ex-cert-vacio"><span>Aquí va el certificado</span></div>';
+          else h = /\.pdf(\?|$)/i.test(x.certificado) ? pdfsHtml(x.certificado, "Certificado") : '<div class="ex-foto">' + imgHtml(x.certificado, "Certificado") + "</div>";
+        } else if ("youtube" in x) h = x.youtube ? ytHtml(x.youtube) : '<div class="tr-yt-vacio"><span>Aquí va el video de YouTube</span></div>';
+        return h ? '<div class="tr-parte' + (x.ancho ? " ex-ancho" : "") + '">' + sub(x.sub) + h + "</div>" : "";
+      }).join("");
+      return '<article class="rp-card tc-' + (i % 3) + '"><h2 class="rp-tt">' + esc(t.titulo) + "</h2>" +
+        (t.descripcion ? '<div class="cuerpo tr-desc ex-desc">' + fmt(t.descripcion) + "</div>" : "") +
+        (ps ? '<div class="ex-partes">' + ps + "</div>" : "") + "</article>";
+    }).join("");
+    return cab("Extras", "Actividades extracurriculares.") + '<div class="wrap pagina rp-wrap">' + cuerpo + "</div>";
   }
+
 
   function viewNoEncontrado() {
     return cab("Esa página no existe", "Puede que el enlace esté mal escrito.") +
@@ -2837,7 +2861,7 @@ const EXTRAS = [
     else if (ruta0 === "rotaciones" || ruta0 === "rotacion") { html = viewRotaciones(); despues = bindRotaciones; titulo = t("Rotaciones"); }
     else if (ruta0 === "multimedia") { html = viewMultimedia(); despues = bindMultimedia; titulo = t("Multimedia"); }
     else if (ruta0 === "trabajos") { html = viewTrabajos(); despues = bindPdfs; titulo = t("Trabajos"); }
-    else if (ruta0 === "extras") { html = viewExtras(); titulo = t("Extras"); }
+    else if (ruta0 === "extras") { html = viewExtras(); despues = bindPdfs; titulo = t("Extras"); }
     else { html = viewNoEncontrado(); }
 
     document.body.classList.toggle("en-inicio", ruta0 === "");
