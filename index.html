@@ -1233,7 +1233,10 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
 .tr-parte .pdf-vertical { max-width: none; }
 .tr-parte .tall-yt { margin: 0; }
 .tr-partes > .tr-parte:last-child:nth-child(odd):has(.tall-yt) { grid-column: 1 / -1; justify-self: center; width: calc(50% - .7rem); }
-@media (max-width: 760px) { .tr-partes > .tr-parte:last-child:nth-child(odd):has(.tall-yt) { width: 100%; } }
+.tr-partes > .tr-parte:last-child:nth-child(odd):only-child:has(.tall-yt) { width: 72%; }
+.tr-grid .rp-tt { font-size: 2rem; }
+.tr-grid .rp-tt::before { height: 1.85rem; }
+@media (max-width: 760px) { .tr-partes > .tr-parte:last-child:nth-child(odd):has(.tall-yt), .tr-partes > .tr-parte:last-child:nth-child(odd):only-child:has(.tall-yt) { width: 100%; } .tr-grid .rp-tt { font-size: 1.6rem; } }
 .tr-img img { display: block; width: 100%; max-height: 640px; object-fit: contain; border-radius: 16px; background: #111; }
 .tr-nota { margin: .6rem 0 0; font-size: .92rem; color: var(--muted); }
 .tr-yt-vacio { aspect-ratio: 16 / 9; display: grid; place-items: center; padding: 1rem; text-align: center; border: 2px dashed color-mix(in srgb, var(--rp, var(--musgo)) 55%, transparent); border-radius: 18px; color: var(--muted); font-family: var(--f-ui); }
@@ -1835,10 +1838,11 @@ const TRABAJOS = [
   { titulo: "Caso clínico", descripcion: "**Angiosarcoma multinodular del cuero cabelludo: desafíos diagnósticos y terapéuticos. Reporte de un caso.**", partes: [
     { sub: "Manuscrito", pdf: "trabajo-angiosarcoma-manuscrito.pdf" },
     { sub: "Aceptación por revista", pdf: "trabajo-angiosarcoma-aceptacion.pdf" },
-    { sub: "Presentación del caso", pdf: "trabajo-angiosarcoma-presentacion.pdf" },
     { sub: "Video del caso", youtube: "https://youtu.be/zQMe8gR9L84" },   // pega aquí el link de YouTube
   ], fotos: [] },
-  { titulo: "Webinars del grupo", descripcion: "**Errores críticos en el abordaje del íleo mecánico en urgencias.** Grupo #8 Panamá, con el asesor Dr. Mauricio Rodríguez.", fecha: "", archivo: "trabajo-webinar.pdf", subPdf: "Presentación del webinar", youtube: "https://youtu.be/oS6f7bACGJU", subVideo: "Video del webinar", enlace: "", fotos: [] },
+  { titulo: "Webinars del grupo", descripcion: "**Errores críticos en el abordaje del íleo mecánico en urgencias.** Grupo #8 Panamá, con el asesor Dr. Mauricio Rodríguez.", fecha: "", partes: [
+    { sub: "Video del webinar", youtube: "https://youtu.be/oS6f7bACGJU" },
+  ], enlace: "", fotos: [] },
   { titulo: "Collage fotográfico del grupo", descripcion: "", fecha: "", archivo: "rot-collage-grupal.pdf", enlace: "", fotos: [] },
 ];
 
