@@ -406,14 +406,15 @@ body.sin-scroll { overflow: hidden; }
 .mm { margin: 0; }
 .mm .foto { aspect-ratio: 4 / 3; }
 .mm-collage { display: block; columns: 4 230px; column-gap: .9rem; }
-.nota-papel { position: relative; isolation: isolate; margin: 3.2rem 0 1rem; padding: 2.8rem clamp(1.5rem, 6vw, 5rem) 2.3rem; text-align: center;
+.nota-papel { position: relative; isolation: isolate; margin: 5.5rem 0 1rem; padding: 3rem clamp(1.4rem, 4vw, 3.2rem) 2.4rem; text-align: center;
   filter: drop-shadow(0 12px 22px rgba(30, 35, 25, .13)) drop-shadow(0 2px 4px rgba(30, 35, 25, .06)); }
 .nota-papel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%); }
 .nota-papel::after { content: ""; position: absolute; right: 0; bottom: 0; width: 46px; height: 46px;
   background: linear-gradient(135deg, #e6e2da 0%, #f6f5f1 48%, transparent 50%); }
 .nota-clip { position: absolute; top: -40px; z-index: 1; left: 50%; width: 30px; height: 84px; transform: translateX(-50%) rotate(4deg); }
-.nota-papel blockquote { margin: 0; font-family: var(--f-hand); font-weight: 600; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.3; color: #3f4b5e; }
+.nota-papel blockquote { margin: 0; font-family: var(--f-hand); font-weight: 600; font-size: clamp(1.7rem, 3.4vw, 3rem); line-height: 1.3; color: #3f4b5e; }
+@media (max-width: 700px) { .nota-papel blockquote br { display: none; } }
 .nota-papel figcaption { margin-top: 1.2rem; font-family: var(--f-ui); font-size: .82rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #6a7383; }
 .mm-collage .mm { break-inside: avoid; margin-bottom: .9rem; }
 .mm-collage .mm .foto { aspect-ratio: auto; border-radius: 16px; }
@@ -1847,33 +1848,32 @@ const ROTACION = {
 const MULTIMEDIA = [
   // { tipo: "foto", archivo: "foto1.jpg", titulo: "Mi primera guardia", descripcion: "" },
   { tipo: "foto", archivo: "mm-collage-03.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-01.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-08.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-21.jpg", w: 960, h: 1280 },
-  { tipo: "foto", archivo: "mm-collage-17.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-13.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-04.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-23.jpg", w: 1400, h: 1050 },
-  { tipo: "foto", archivo: "mm-collage-09.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-11.jpg", w: 1400, h: 1050 },
-  { tipo: "foto", archivo: "mm-collage-22.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-06.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-18.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-10.jpg", w: 788, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-26.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-05.jpg", w: 788, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-12.jpg", w: 1400, h: 1050 },
-  { tipo: "foto", archivo: "mm-collage-19.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-07.jpg", w: 788, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-27.jpg", w: 1040, h: 1392 },
-  { tipo: "foto", archivo: "mm-collage-15.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-16.jpg", w: 788, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-12.jpg", w: 1400, h: 1050 },
+  { tipo: "foto", archivo: "mm-collage-09.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-05.jpg", w: 788, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-20.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-15.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-23.jpg", w: 1400, h: 1050 },
+  { tipo: "foto", archivo: "mm-collage-27.jpg", w: 1040, h: 1392 },
+  { tipo: "foto", archivo: "mm-collage-26.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-11.jpg", w: 1400, h: 1050 },
+  { tipo: "foto", archivo: "mm-collage-01.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-22.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-18.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-17.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-21.jpg", w: 960, h: 1280 },
+  { tipo: "foto", archivo: "mm-collage-08.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-10.jpg", w: 788, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-13.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-06.jpg", w: 1050, h: 1400 },
 ];
 
 // Frase que aparece debajo del collage (déjala en "" para quitarla)
 const FRASE_MULTIMEDIA = {
-  texto: "Know all the theories,\nmaster all the techniques,\nbut as you touch a human soul,\nbe just another human soul.",
+  texto: "Know all the theories, master all the techniques,\nbut as you touch a human soul, be just another human soul.",
   autor: "Carl Jung",
 };
 
