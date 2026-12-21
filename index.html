@@ -1251,9 +1251,9 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
 .ex-desc p { margin: 0 0 .7rem; }
 .ex-desc p:last-child { margin-bottom: 0; }
 .ex-cert-vacio { aspect-ratio: auto; height: 300px; }
-.ex-partes { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1.2rem; align-items: start; }
-.ex-partes .ex-foto img { height: 300px; object-fit: cover; }
-@media (max-width: 760px) { .ex-partes { grid-template-columns: 1fr 1fr; } .ex-partes .tr-parte:first-child { grid-column: 1 / -1; } .ex-partes .ex-foto img, .ex-cert-vacio { height: 220px; } }
+.ex-partes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: .6rem; }
+.ex-partes .ex-foto img { height: 360px; object-fit: cover; }
+@media (max-width: 760px) { .ex-partes { grid-auto-flow: row; grid-template-columns: 1fr; } .ex-partes .ex-foto img, .ex-cert-vacio { height: 240px; } }
 </style>
 </head>
 <body>
@@ -1861,9 +1861,9 @@ const EXTRAS = [
 
 Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con experiencia y ver de cerca las distintas áreas de la cirugía en las que nos podemos formar. En los stands también pudimos conocer tecnología quirúrgica: en uno nos enseñaron el uso de la cirugía robótica con un simulador.`,
     partes: [
-      { sub: "Con mis compañeros en el congreso", foto: "extra-aspaci-grupo.jpg" },
-      { sub: "Cirugía robótica", foto: "extra-aspaci-robotica.jpg" },
-      { sub: "Certificado", certificado: "" },   // pon aquí el nombre del archivo del certificado (PDF o imagen)
+      { foto: "extra-aspaci-grupo.jpg" },
+      { foto: "extra-aspaci-robotica.jpg" },
+      // Cuando llegue el certificado:  { sub: "Certificado", certificado: "nombre-del-archivo.pdf" },
     ] },
 ];
 
