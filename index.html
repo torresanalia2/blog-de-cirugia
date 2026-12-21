@@ -417,6 +417,9 @@ body.sin-scroll { overflow: hidden; }
 @media (max-width: 700px) { .nota-papel blockquote br { display: none; } }
 .nota-papel figcaption { margin-top: 1.2rem; font-family: var(--f-ui); font-size: .82rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #6a7383; }
 .mm-collage .mm { break-inside: avoid; margin-bottom: .9rem; }
+.mm-collage.mm-cols { columns: auto; display: flex; gap: .9rem; align-items: flex-start; }
+.mm-col { flex: 1 1 0; min-width: 0; }
+@media (max-width: 600px) { .mm-collage.mm-cols { gap: .6rem; } }
 .mm-collage .mm .foto { aspect-ratio: auto; border-radius: 16px; }
 .mm-collage .mm .foto img { height: auto; }
 @media (max-width: 600px) { .mm-collage { columns: 2; column-gap: .6rem; } .mm-collage .mm { margin-bottom: .6rem; } .mm-collage .mm .foto { border-radius: 12px; } }
@@ -1848,22 +1851,22 @@ const ROTACION = {
 const MULTIMEDIA = [
   // { tipo: "foto", archivo: "foto1.jpg", titulo: "Mi primera guardia", descripcion: "" },
   { tipo: "foto", archivo: "mm-collage-03.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-23.jpg", w: 1400, h: 1050 },
+  { tipo: "foto", archivo: "mm-collage-17.jpg", w: 1050, h: 1400 },
+  { tipo: "foto", archivo: "mm-collage-12.jpg", w: 1400, h: 1050 },
   { tipo: "foto", archivo: "mm-collage-04.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-07.jpg", w: 788, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-16.jpg", w: 788, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-12.jpg", w: 1400, h: 1050 },
   { tipo: "foto", archivo: "mm-collage-09.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-05.jpg", w: 788, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-20.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-15.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-23.jpg", w: 1400, h: 1050 },
   { tipo: "foto", archivo: "mm-collage-27.jpg", w: 1040, h: 1392 },
   { tipo: "foto", archivo: "mm-collage-26.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-28.jpg", w: 1400, h: 1050 },
   { tipo: "foto", archivo: "mm-collage-01.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-22.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-18.jpg", w: 1050, h: 1400 },
-  { tipo: "foto", archivo: "mm-collage-17.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-21.jpg", w: 960, h: 1280 },
   { tipo: "foto", archivo: "mm-collage-08.jpg", w: 1050, h: 1400 },
   { tipo: "foto", archivo: "mm-collage-10.jpg", w: 788, h: 1400 },
@@ -3025,7 +3028,31 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
 
   function bindMultimedia() {
     $$(".chip").forEach((b) => b.addEventListener("click", () => { mmFiltro = b.getAttribute("data-f"); render(false); }));
+    acomodarCollage();
   }
+
+  // Reparte las fotos del collage en columnas, de izquierda a derecha y siempre en la columna más corta,
+  // así las primeras fotos de la lista quedan arriba.
+  let collageCols = 0;
+  function acomodarCollage() {
+    const cont = document.querySelector(".mm-collage");
+    if (!cont) return;
+    const n = window.innerWidth <= 600 ? 2 : window.innerWidth <= 900 ? 3 : 4;
+    if (n === collageCols && cont.querySelector(".mm-col")) return;
+    collageCols = n;
+    const figs = Array.from(cont.querySelectorAll("figure.mm"));
+    const cols = Array.from({ length: n }, () => { const d = document.createElement("div"); d.className = "mm-col"; return d; });
+    const alto = new Array(n).fill(0);
+    figs.forEach((f) => {
+      const img = f.querySelector("img");
+      const r = img && img.getAttribute("width") ? img.getAttribute("height") / img.getAttribute("width") : 0.75;
+      let j = 0; for (let i = 1; i < n; i++) if (alto[i] < alto[j] - 0.05) j = i;
+      cols[j].appendChild(f); alto[j] += r + 0.04;
+    });
+    cont.innerHTML = ""; cols.forEach((c) => cont.appendChild(c));
+    cont.classList.add("mm-cols");
+  }
+  window.addEventListener("resize", () => { if (document.querySelector(".mm-collage")) acomodarCollage(); });
 
   /* ---------- TRABAJOS ---------- */
   function viewTrabajos() {
