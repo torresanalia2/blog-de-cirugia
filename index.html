@@ -419,6 +419,8 @@ body.sin-scroll { overflow: hidden; }
 .mm-collage .mm { break-inside: avoid; margin-bottom: .9rem; }
 .mm-collage.mm-cols { columns: auto; display: flex; gap: .9rem; align-items: flex-start; }
 .mm-col { flex: 1 1 0; min-width: 0; }
+.mm-col > .mm:last-child { margin-bottom: 0; }
+.mm-collage .mm .foto.mm-estira img { height: 100%; object-fit: cover; }
 @media (max-width: 600px) { .mm-collage.mm-cols { gap: .6rem; } }
 .mm-collage .mm .foto { aspect-ratio: auto; border-radius: 16px; }
 .mm-collage .mm .foto img { height: auto; }
@@ -3051,8 +3053,28 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
     });
     cont.innerHTML = ""; cols.forEach((c) => cont.appendChild(c));
     cont.classList.add("mm-cols");
+    emparejarCollage();
   }
-  window.addEventListener("resize", () => { if (document.querySelector(".mm-collage")) acomodarCollage(); });
+  // Alarga la última foto de cada columna para que todas terminen a la misma altura (final parejo)
+  function emparejarCollage() {
+    const cont = document.querySelector(".mm-collage.mm-cols");
+    if (!cont) return;
+    const cols = Array.from(cont.querySelectorAll(".mm-col"));
+    const gap = parseFloat(getComputedStyle(cont.querySelector(".mm") || cont).marginBottom) || 0;
+    const datos = cols.map((c) => {
+      const w = c.clientWidth, figs = Array.from(c.querySelectorAll("figure.mm"));
+      const hs = figs.map((f) => { const i = f.querySelector("img"); return w * (i && i.getAttribute("width") ? i.getAttribute("height") / i.getAttribute("width") : 0.75); });
+      return { figs, hs, total: hs.reduce((a, b) => a + b, 0) + gap * Math.max(0, figs.length - 1) };
+    });
+    const H = Math.max(...datos.map((d) => d.total));
+    datos.forEach((d) => {
+      d.figs.forEach((f) => { const b = f.querySelector(".foto"); if (b) { b.style.height = ""; b.classList.remove("mm-estira"); } });
+      const ult = d.figs[d.figs.length - 1]; if (!ult) return;
+      const b = ult.querySelector(".foto");
+      if (b && H - d.total > 1) { b.style.height = Math.round(d.hs[d.hs.length - 1] + H - d.total) + "px"; b.classList.add("mm-estira"); }
+    });
+  }
+  window.addEventListener("resize", () => { if (document.querySelector(".mm-collage")) { acomodarCollage(); emparejarCollage(); } });
 
   /* ---------- TRABAJOS ---------- */
   function viewTrabajos() {
