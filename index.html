@@ -1153,11 +1153,16 @@ body.en-inicio.desplazado .top { background: rgba(10, 10, 10, .94); border-botto
 .tall-fig.chica { width: 100%; max-width: 290px; margin-inline: auto; }
 .tall-fila .tall-fig.chica { justify-self: center; }
 .tall-pie { width: 0; min-width: 100%; margin-top: .65rem; text-align: center; font-size: .92rem; line-height: 1.45; color: var(--muted); }
-.pf-ojo { font-size: .92rem; }
+.pf-ojo { font-size: 1rem; letter-spacing: .08em; white-space: nowrap; }
+.pf-ojo .ojo-l { display: inline; }
 .pf-sub { font-size: 2.1rem; }
 @media (max-width: 1000px) {
-  .pf-ojo { font-size: max(.58rem, 1.45vw); }
+  .pf-ojo { font-size: 1.1vw; letter-spacing: .08em; }
   .pf-sub { font-size: max(1rem, 3.05vw); }
+}
+@media (max-width: 600px) {
+  .pf-ojo { font-size: 2.2vw; letter-spacing: .02em; white-space: normal; }
+  .pf-ojo .ojo-l { display: block; white-space: nowrap; }
 }
 .rot-vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.4rem; }
 .rot-vid { margin: 0; }
