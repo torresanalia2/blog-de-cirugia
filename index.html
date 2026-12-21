@@ -2222,9 +2222,16 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     const vis = fig.querySelector("#comp-vista"), media = vis.querySelector("img, canvas"), sel = fig.querySelector("#comp-ir");
     if (media.tagName !== "CANVAS") media._hojas = P.map((p) => p.src);
     let g = Math.max(0, Math.min(Number(store.get("compPag", 0)) || 0, N - 1));
+    if (media.tagName === "CANVAS" && P[g].k === 0 && infoPdf(P[g].pdf)) {
+      const span = vis.querySelector(".hp-cargando");
+      if (span) span.outerHTML = cargandoHtml(P[g].pdf, "Cargando resumen…");
+    }
     const pintar = (d) => {
       const p = P[g], c = byId(p.id);
-      if (media.tagName === "CANVAS") { media._pdf = p.pdf; moverPagina(media, p.k, p.n, d); }
+      if (media.tagName === "CANVAS") {
+        media._pdf = p.pdf; moverPagina(media, p.k, p.n, d);
+        [g + 1, g + 2, g - 1].forEach((j) => { const q = P[j]; if (q && q.pdf && q.pdf !== p.pdf) prepararHoja(media, q.pdf, q.k); });
+      }
       else moverPagina(media, g, N, d);
       fig.querySelector(".hp-cont").textContent = "Página " + (g + 1) + " de " + N + " · Clase " + numDe(p.id) + ": " + (c ? c.tema : "");
       fig.querySelector(".hp-ant").disabled = g === 0;
@@ -2277,7 +2284,7 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     let cuerpo = R.pdf
       ? '<figure class="res-hoja res-pdf" data-n="1"><div class="visor-bar solo-btn"><span class="visor-btns"><button type="button" class="btn peq" data-hoja>Ver en grande</button></span></div>' +
         '<div class="hp">' +
-        '<button type="button" class="res-hoja-img hp-vista" data-hoja aria-label="Ver el resumen en grande"><canvas width="1241" height="1755" role="img" aria-label="' + esc("Resumen de la clase: " + c.tema) + '"></canvas><span class="hp-cargando">Cargando resumen…</span></button>' +
+        '<button type="button" class="res-hoja-img hp-vista" data-hoja aria-label="Ver el resumen en grande"><canvas width="1241" height="1755" role="img" aria-label="' + esc("Resumen de la clase: " + c.tema) + '"></canvas>' + cargandoHtml(ruta(R.pdf), "Cargando resumen…") + '</button>' +
         '<button type="button" class="hp-flecha hp-ant" data-paso="-1" aria-label="Página anterior" disabled>‹</button><button type="button" class="hp-flecha hp-sig" data-paso="1" aria-label="Página siguiente" disabled>›</button>' +
         '</div>' +
         '<figcaption><span class="hp-cont" aria-live="polite"></span> Usa las flechas para pasar de página. Toca la hoja para verla en grande.</figcaption></figure>'
@@ -2351,6 +2358,84 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     "taller-trauma-toracico.pdf": [192, 720, 540],
     "taller-abdomen-caso.pdf": [19, 1440, 810],
     "taller-suturas.pdf": [39, 720, 405.014],
+    "clase-01.pdf": [4, 595.5, 842.25],
+    "clase-02.pdf": [5, 595.5, 842.25],
+    "clase-03.pdf": [2, 595.5, 842.25],
+    "clase-04.pdf": [2, 595.5, 842.25],
+    "clase-05.pdf": [4, 595.5, 842.25],
+    "clase-06.pdf": [3, 595.5, 842.25],
+    "clase-07.pdf": [3, 595.5, 842.25],
+    "clase-08.pdf": [3, 595.5, 842.25],
+    "clase-09.pdf": [2, 595.5, 842.25],
+    "clase-10.pdf": [1, 595.5, 842.25],
+    "clase-11.pdf": [2, 595.5, 842.25],
+    "clase-12.pdf": [2, 595.5, 842.25],
+    "clase-13.pdf": [2, 595.5, 842.25],
+    "clase-14.pdf": [2, 595.5, 842.25],
+    "clase-15.pdf": [1, 595.5, 842.25],
+    "clase-16.pdf": [2, 595.5, 842.25],
+    "clase-17.pdf": [3, 595.5, 842.25],
+    "clase-18.pdf": [2, 595.5, 842.25],
+    "clase-19.pdf": [2, 595.5, 842.25],
+    "clase-20.pdf": [3, 595.5, 842.25],
+    "clase-21.pdf": [4, 595.5, 842.25],
+    "clase-22.pdf": [2, 595.5, 842.25],
+    "clase-23.pdf": [2, 595.5, 842.25],
+    "clase-24.pdf": [3, 595.5, 842.25],
+    "clase-25.pdf": [1, 595.5, 842.25],
+    "clase-26.pdf": [2, 595.5, 842.25],
+    "clase-27.pdf": [2, 595.5, 842.25],
+    "clase-28.pdf": [2, 595.5, 842.25],
+    "clase-29.pdf": [1, 595.5, 842.25],
+    "clase-30.pdf": [3, 595.5, 842.25],
+    "clase-31.pdf": [2, 595.5, 842.25],
+    "clase-32.pdf": [1, 595.5, 842.25],
+    "clase-33.pdf": [1, 595.5, 842.25],
+    "clase-34.pdf": [2, 595.5, 842.25],
+    "clase-35.pdf": [1, 595.5, 842.25],
+    "clase-36.pdf": [2, 595.5, 842.25],
+    "clase-37.pdf": [2, 595.5, 842.25],
+    "clase-38.pdf": [3, 595.5, 842.25],
+    "clase-39.pdf": [2, 595.5, 842.25],
+    "clase-40.pdf": [2, 595.5, 842.25],
+    "clase-41.pdf": [2, 595.5, 842.25],
+    "clase-42.pdf": [3, 595.5, 842.25],
+    "clase-43.pdf": [1, 595.5, 842.25],
+    "clase-44.pdf": [2, 595.5, 842.25],
+    "clase-45.pdf": [2, 595.5, 842.25],
+    "clase-46.pdf": [4, 595.5, 842.25],
+    "clase-47.pdf": [2, 595.5, 842.25],
+    "clase-48.pdf": [2, 595.5, 842.25],
+    "clase-49.pdf": [2, 595.5, 842.25],
+    "clase-50.pdf": [1, 595.5, 842.25],
+    "clase-51.pdf": [2, 595.5, 842.25],
+    "clase-52.pdf": [1, 595.5, 842.25],
+    "clase-53.pdf": [2, 595.5, 842.25],
+    "clase-54.pdf": [1, 595.5, 842.25],
+    "clase-55.pdf": [2, 595.5, 842.25],
+    "clase-56.pdf": [2, 595.5, 842.25],
+    "clase-57.pdf": [2, 595.5, 842.25],
+    "clase-58.pdf": [4, 595.5, 842.25],
+    "clase-59.pdf": [3, 595.5, 842.25],
+    "clase-60.pdf": [2, 595.5, 842.25],
+    "clase-61.pdf": [2, 595.5, 842.25],
+    "clase-62.pdf": [4, 595.5, 842.25],
+    "clase-63.pdf": [3, 595.5, 842.25],
+    "clase-64.pdf": [1, 595.5, 842.25],
+    "clase-65.pdf": [1, 595.5, 842.25],
+    "clase-66.pdf": [1, 595.5, 842.25],
+    "clase-67.pdf": [1, 595.5, 842.25],
+    "clase-68.pdf": [1, 595.5, 842.25],
+    "clase-69.pdf": [1, 595.5, 842.25],
+    "clase-70.pdf": [1, 595.5, 842.25],
+    "clase-71.pdf": [2, 595.5, 842.25],
+    "clase-72.pdf": [1, 595.5, 842.25],
+    "clase-73.pdf": [1, 595.5, 842.25],
+    "clase-74.pdf": [2, 595.5, 842.25],
+    "clase-76.pdf": [1, 595.5, 842.25],
+    "clase-77.pdf": [2, 595.5, 842.25],
+    "clase-78.pdf": [2, 595.5, 842.25],
+    "clase-79.pdf": [3, 595.5, 842.25],
   };
   function infoPdf(url) {
     const nombre = decodeURI(String(url || "")).split("?")[0].split("/").pop();
@@ -2402,12 +2487,17 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
       [k + 1, k + 2, k - 1].forEach((j) => { if (j >= 0 && j < pdf.numPages) hojaLista(url, j, px).catch(() => {}); });
     }).catch(() => {});
   }
+  function pxDe(canvas) {
+    const ancho = Math.max(200, canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 800);
+    return Math.round(ancho * Math.min(window.devicePixelRatio || 1, 3) / 50) * 50;
+  }
+  // Deja lista una página de otro PDF (por ejemplo, la primera de la clase siguiente en el resumen completo)
+  function prepararHoja(canvas, url, k) { hojaLista(url, k, pxDe(canvas)).catch(() => {}); }
   // Dibuja la página k del PDF en el canvas, al ancho en pantalla del canvas (multiplicado por la densidad de la pantalla)
   function pintarPdf(canvas, k) {
     const turno = (canvas._turno = (canvas._turno || 0) + 1);
     const url = canvas._pdf;
-    const ancho = Math.max(200, canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 800);
-    const px = Math.round(ancho * Math.min(window.devicePixelRatio || 1, 3) / 50) * 50;
+    const px = pxDe(canvas);
     return hojaLista(url, k, px).then((tmp) => {
       if (turno !== canvas._turno) return;
       canvas.width = tmp.width; canvas.height = tmp.height;
@@ -2555,14 +2645,16 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
       const url = ruta(R0.pdf);
       const cv = hojaPdf.querySelector(".hp-vista canvas");
       cv._pdf = url;
-      let n = 1, k = 0;
-      const pintar = (d) => {
-        moverPagina(cv, k, n, d);
+      const info = infoPdf(url);
+      let n = info ? info.n : 1, k = 0;
+      const marcar = () => {
         const cont = hojaPdf.querySelector(".hp-cont");
         if (cont) cont.textContent = n > 1 ? "Página " + (k + 1) + " de " + n + " ·" : "";
         hojaPdf.querySelector(".hp-ant").disabled = k === 0;
         hojaPdf.querySelector(".hp-sig").disabled = k >= n - 1;
       };
+      const pintar = (d) => { moverPagina(cv, k, n, d); marcar(); };
+      if (info) { hojaPdf.querySelector(".hp-vista").style.aspectRatio = info.w + " / " + info.h; marcar(); }
       const ir = (d) => { const nk = Math.max(0, Math.min(n - 1, k + d)); if (nk !== k) { k = nk; pintar(d); } };
       hojaPdf.querySelectorAll("[data-paso]").forEach((b) => b.addEventListener("click", () => ir(Number(b.getAttribute("data-paso")))));
       deslizar(hojaPdf.querySelector(".hp"), ir);
