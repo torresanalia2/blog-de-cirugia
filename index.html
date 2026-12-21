@@ -1055,6 +1055,8 @@ body.en-inicio.desplazado .top { background: rgba(10, 10, 10, .94); border-botto
 /* Lector de PDF */
 .res-pdf .hp-vista { position: relative; }
 .res-pdf .hp-vista canvas, .hoja-lb-marco canvas { display: block; width: 100% !important; height: auto; background: #fff; will-change: transform; }
+.hp-cargando.con-portada { padding: 0; display: block; }
+.hp-cargando.con-portada img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hp-cargando { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; font-family: var(--f-ui); font-weight: 600; color: #555; background: #fff; }
 
 /* Hospital: si hay una sola foto, que ocupe todo el ancho */
@@ -1795,7 +1797,7 @@ Con el **Dr. Adrián Rujano** practicamos el ultrasonido del paciente con trauma
 /* ---------- Rotaciones ---------- */
 const ROTACION = {
   hospital: "Hospital Susana Jones",
-  bitacoraIndividual: "rot-bitacora-individual.pdf?v=3",
+  bitacoraIndividual: "rot-bitacora-individual.pdf?v=4",
   bitacoraGrupal: "rot-bitacora-grupal.pdf",
   collage: "rot-collage-grupal.pdf",   // PDF o imagen
   videos: [
@@ -1942,7 +1944,7 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
   }
 
   function detectar() {
-    return Promise.all(CLASES.map((c) =>
+    return Promise.all(CLASES.filter((c) => !explicito(c.id)).map((c) =>
       existe(ruta("clase-" + pad2(c.id) + ".pdf")).then((ok) => { detectados[c.id] = ok; })
     )).then(pintarEstados);
   }
@@ -2334,38 +2336,92 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     });
     return pdfjsPromesa;
   }
+  // Primera página de cada PDF ya hecha imagen (archivo-p1.jpg): se ve al instante mientras el PDF termina de llegar.
+  // [páginas, ancho, alto] del PDF, para que el cuadro tenga su forma desde el principio.
+  const PORTADAS_PDF = {
+    "rot-bitacora-grupal.pdf": [441, 595.5, 842.25],
+    "rot-bitacora-individual.pdf": [72, 1190.25, 1683.75],
+    "rot-collage-grupal.pdf": [39, 1440, 810],
+    "trabajo-webinar.pdf": [36, 1440, 810],
+    "trabajo-poster-teratoma.pdf": [1, 1190.55, 1683.78],
+    "trabajo-teratoma-aceptacion.pdf": [1, 595.276, 841.89],
+    "trabajo-angiosarcoma-presentacion.pdf": [27, 1440, 810],
+    "trabajo-angiosarcoma-manuscrito.pdf": [24, 595.276, 841.89],
+    "trabajo-angiosarcoma-aceptacion.pdf": [1, 595.276, 841.89],
+    "taller-trauma-toracico.pdf": [192, 720, 540],
+    "taller-abdomen-caso.pdf": [19, 1440, 810],
+    "taller-suturas.pdf": [39, 720, 405.014],
+  };
+  function infoPdf(url) {
+    const nombre = decodeURI(String(url || "")).split("?")[0].split("/").pop();
+    const d = PORTADAS_PDF[nombre];
+    return d ? { n: d[0], w: d[1], h: d[2], img: ruta(nombre.replace(/\.pdf$/, "-p1.jpg")) } : null;
+  }
+  // Lo que se ve mientras carga: la portada (si hay) o un texto
+  function cargandoHtml(url, texto) {
+    const i = infoPdf(url);
+    return i ? '<span class="hp-cargando con-portada"><img src="' + esc(i.img) + '" alt="" decoding="async"></span>' : '<span class="hp-cargando">' + esc(texto) + "</span>";
+  }
+  let pdfTrabajador = null;
   const pdfAbiertos = {};
   function abrirPdf(url) {
-    if (!pdfAbiertos[url]) pdfAbiertos[url] = cargarPdfjs().then((lib) => lib.getDocument({
-      url, cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/", disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144,
-    }).promise).catch((e) => { delete pdfAbiertos[url]; throw e; });
+    if (!pdfAbiertos[url]) pdfAbiertos[url] = cargarPdfjs().then((lib) => {
+      if (!pdfTrabajador) pdfTrabajador = new lib.PDFWorker(); // un solo trabajador para todos los PDF
+      return lib.getDocument({
+        url, worker: pdfTrabajador, cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/", disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144,
+      }).promise;
+    }).catch((e) => { delete pdfAbiertos[url]; throw e; });
     return pdfAbiertos[url];
   }
-  // Dibuja la página k del PDF en el canvas, al ancho en pantalla del canvas (multiplicado por la densidad de la pantalla)
-  function pintarPdf(canvas, k) {
-    const turno = (canvas._turno = (canvas._turno || 0) + 1);
-    return abrirPdf(canvas._pdf).then((pdf) => pdf.getPage(k + 1)).then((pag) => {
+  // El lector se descarga apenas el blog termina de abrir, así ya está listo cuando se abre un PDF
+  function precargarPdfjs() {
+    cargarPdfjs().then((lib) => { if (!pdfTrabajador) pdfTrabajador = new lib.PDFWorker(); }).catch(() => {});
+  }
+  // Páginas ya dibujadas (y las vecinas, preparadas de antemano), para pasar de página sin esperar
+  const hojasListas = new Map();
+  function hojaLista(url, k, px) {
+    const clave = url + "|" + k + "|" + px;
+    if (hojasListas.has(clave)) { const v = hojasListas.get(clave); hojasListas.delete(clave); hojasListas.set(clave, v); return v; }
+    const v = abrirPdf(url).then((pdf) => pdf.getPage(k + 1)).then((pag) => {
       const base = pag.getViewport({ scale: 1 });
-      const ancho = Math.max(200, canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 800);
-      let esc = (ancho * Math.min(window.devicePixelRatio || 1, 3)) / base.width;
+      let esc = px / base.width;
       const maxPx = 16000000; // límite de tamaño de lienzo en iPhone
       if (base.width * base.height * esc * esc > maxPx) esc = Math.sqrt(maxPx / (base.width * base.height));
       const vp = pag.getViewport({ scale: esc });
       const tmp = document.createElement("canvas");
       tmp.width = Math.floor(vp.width); tmp.height = Math.floor(vp.height);
-      return pag.render({ canvasContext: tmp.getContext("2d"), viewport: vp }).promise.then(() => {
-        if (turno !== canvas._turno) return;
-        canvas.width = tmp.width; canvas.height = tmp.height;
-        canvas.getContext("2d").drawImage(tmp, 0, 0);
-        canvas._k = k;
-        const cargando = canvas.parentElement && canvas.parentElement.querySelector(".hp-cargando");
-        if (cargando) cargando.remove();
-      });
+      return pag.render({ canvasContext: tmp.getContext("2d"), viewport: vp }).promise.then(() => tmp);
+    });
+    v.catch(() => hojasListas.delete(clave));
+    hojasListas.set(clave, v);
+    while (hojasListas.size > 12) hojasListas.delete(hojasListas.keys().next().value);
+    return v;
+  }
+  function prepararVecinas(url, k, px) {
+    abrirPdf(url).then((pdf) => {
+      [k + 1, k + 2, k - 1].forEach((j) => { if (j >= 0 && j < pdf.numPages) hojaLista(url, j, px).catch(() => {}); });
+    }).catch(() => {});
+  }
+  // Dibuja la página k del PDF en el canvas, al ancho en pantalla del canvas (multiplicado por la densidad de la pantalla)
+  function pintarPdf(canvas, k) {
+    const turno = (canvas._turno = (canvas._turno || 0) + 1);
+    const url = canvas._pdf;
+    const ancho = Math.max(200, canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 800);
+    const px = Math.round(ancho * Math.min(window.devicePixelRatio || 1, 3) / 50) * 50;
+    return hojaLista(url, k, px).then((tmp) => {
+      if (turno !== canvas._turno) return;
+      canvas.width = tmp.width; canvas.height = tmp.height;
+      canvas.getContext("2d").drawImage(tmp, 0, 0);
+      canvas._k = k;
+      const cargando = canvas.parentElement && canvas.parentElement.querySelector(".hp-cargando");
+      if (cargando) cargando.remove();
+      prepararVecinas(url, k, px);
     }).catch(() => {
       const cargando = canvas.parentElement && canvas.parentElement.querySelector(".hp-cargando");
-      if (cargando) cargando.textContent = "No se pudo cargar el documento. Revisa tu conexión o que el archivo esté subido.";
+      if (cargando) { cargando.classList.remove("con-portada"); cargando.textContent = "No se pudo cargar el documento. Revisa tu conexión o que el archivo esté subido."; }
     });
   }
+
   function moverPaginaPdf(canvas, k, d) {
     if (canvas.getAnimations) canvas.getAnimations().forEach((a) => a.cancel());
     const quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2568,8 +2624,10 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
   }
 
   function pdfFig(url, titulo) {
-    return '<figure class="res-hoja res-pdf tall-pdf pdfv" data-pdf="' + esc(url) + '" data-titulo="' + esc(titulo) + '">' +
-      '<div class="hp"><button type="button" class="res-hoja-img hp-vista tall-pdf-vista" data-tgrande aria-label="Ver en grande"><canvas width="1280" height="960" role="img" aria-label="' + esc(titulo) + '"></canvas><span class="hp-cargando">Cargando…</span></button>' +
+    const i = infoPdf(url);
+    const forma = i ? ' style="aspect-ratio:' + i.w + " / " + i.h + '"' : "";
+    return '<figure class="res-hoja res-pdf tall-pdf pdfv' + (i && i.h > i.w ? " pdf-vertical" : "") + '" data-pdf="' + esc(url) + '" data-titulo="' + esc(titulo) + '">' +
+      '<div class="hp"><button type="button" class="res-hoja-img hp-vista tall-pdf-vista" data-tgrande aria-label="Ver en grande"' + forma + '><canvas width="1280" height="960" role="img" aria-label="' + esc(titulo) + '"></canvas>' + cargandoHtml(url, "Cargando…") + '</button>' +
       '<button type="button" class="hp-flecha hp-ant" data-paso="-1" aria-label="Página anterior" disabled>‹</button><button type="button" class="hp-flecha hp-sig" data-paso="1" aria-label="Página siguiente" disabled>›</button></div>' +
       '<figcaption class="tall-pdf-pie"><span class="hp-cont" aria-live="polite"></span><button type="button" class="tall-grande" data-tgrande><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver en grande</button></figcaption></figure>';
   }
@@ -2590,13 +2648,15 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     const iniciar = (fig) => {
       const url = fig.getAttribute("data-pdf"), titulo = fig.getAttribute("data-titulo"), cv = fig.querySelector("canvas");
       cv._pdf = url;
-      let N = 1, k = 0;
-      const pintar = (d) => {
-        moverPagina(cv, k, N, d);
+      const info = infoPdf(url);
+      let N = info ? info.n : 1, k = 0;
+      const marcar = () => {
         fig.querySelector(".hp-cont").textContent = "Página " + (k + 1) + " de " + N;
         fig.querySelector(".hp-ant").disabled = k === 0;
         fig.querySelector(".hp-sig").disabled = k >= N - 1;
       };
+      const pintar = (d) => { moverPagina(cv, k, N, d); marcar(); };
+      if (info) marcar();
       const ir = (d) => { const nk = Math.max(0, Math.min(N - 1, k + d)); if (nk !== k) { k = nk; pintar(d); } };
       fig.querySelectorAll("[data-paso]").forEach((b) => b.addEventListener("click", () => ir(Number(b.getAttribute("data-paso")))));
       deslizar(fig.querySelector(".hp"), ir);
@@ -2637,13 +2697,15 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     if (!t || !t.presentacion || !fig || typeof abrirPdf !== "function") return;
     const url = ruta(t.presentacion.pdf), cv = fig.querySelector("canvas");
     cv._pdf = url;
-    let N = 1, k = 0;
-    const pintar = (d) => {
-      moverPagina(cv, k, N, d);
+    const info = infoPdf(url);
+    let N = info ? info.n : 1, k = 0;
+    const marcar = () => {
       fig.querySelector(".hp-cont").textContent = "Diapositiva " + (k + 1) + " de " + N;
       fig.querySelector(".hp-ant").disabled = k === 0;
       fig.querySelector(".hp-sig").disabled = k >= N - 1;
     };
+    const pintar = (d) => { moverPagina(cv, k, N, d); marcar(); };
+    if (info) { fig.querySelector(".hp-vista").style.aspectRatio = info.w + " / " + info.h; marcar(); }
     const ir = (d) => { const nk = Math.max(0, Math.min(N - 1, k + d)); if (nk !== k) { k = nk; pintar(d); } };
     fig.querySelectorAll("[data-paso]").forEach((b) => b.addEventListener("click", () => ir(Number(b.getAttribute("data-paso")))));
     deslizar(fig.querySelector(".hp"), ir);
@@ -2665,7 +2727,7 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
     const pres = !P ? "" : (P.sinTitulo ? "" : '<h2 class="tall-h2">' + esc(P.encabezado || ("La clase: " + P.titulo)) + "</h2>" + (P.sub === "" ? "" : '<p class="tall-pres-sub">' + esc(P.sub || ("Presentación de " + P.profe + ".")) + "</p>")) +
       (typeof abrirPdf === "function"
         ? '<figure class="res-hoja res-pdf tall-pdf">' +
-          '<div class="hp"><button type="button" class="res-hoja-img hp-vista tall-pdf-vista" data-tgrande aria-label="Ver la presentación en grande"><canvas width="1280" height="960" role="img" aria-label="' + esc("Presentación: " + P.titulo) + '"></canvas><span class="hp-cargando">Cargando presentación…</span></button>' +
+          '<div class="hp"><button type="button" class="res-hoja-img hp-vista tall-pdf-vista" data-tgrande aria-label="Ver la presentación en grande"><canvas width="1280" height="960" role="img" aria-label="' + esc("Presentación: " + P.titulo) + '"></canvas>' + cargandoHtml(P.pdf, "Cargando presentación…") + '</button>' +
           '<button type="button" class="hp-flecha hp-ant" data-paso="-1" aria-label="Diapositiva anterior" disabled>‹</button><button type="button" class="hp-flecha hp-sig" data-paso="1" aria-label="Diapositiva siguiente" disabled>›</button></div>' +
           '<figcaption class="tall-pdf-pie"><span class="hp-cont" aria-live="polite"></span><button type="button" class="tall-grande" data-tgrande><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver en grande</button></figcaption></figure>'
         : '<p class="vacio-simple">' + esc(P.nota || "La presentación completa") + ' se ve en la versión del blog publicada en GitHub.</p>');
@@ -2956,6 +3018,7 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
   if (firma) firma.textContent = PERFIL.nombre + ", " + PERFIL.universidad + ", " + PERFIL.semestre + ".";
 
   window.addEventListener("hashchange", () => render(true));
+  setTimeout(precargarPdfjs, 600);
   render(false);
   detectar();
 })();
