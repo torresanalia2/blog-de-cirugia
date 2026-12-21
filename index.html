@@ -1254,6 +1254,8 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
 .ex-partes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: .6rem; }
 .ex-partes .ex-foto img { height: 360px; object-fit: cover; }
 .ex-partes .ex-cert img { object-fit: contain; background: #fff; }
+.ex-partes[style] { grid-auto-flow: row; grid-template-columns: var(--cols); }
+@media (max-width: 760px) { .ex-partes[style] { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .ex-partes { grid-auto-flow: row; grid-template-columns: 1fr; } .ex-partes .ex-foto img, .ex-cert-vacio { height: 240px; } }
 </style>
 </head>
@@ -1857,6 +1859,15 @@ const TRABAJOS = [
    Lo que quieras: guías, algoritmos, resúmenes de otros temas, enlaces útiles, etc.
    { titulo: "Nudos quirúrgicos", descripcion: "Guía rápida.", foto: "nudos.jpg", archivo: "nudos.pdf", enlace: "" } */
 const EXTRAS = [
+  { titulo: "Asistencia al Congreso de Cirugía ASPACI 2026",
+    descripcion: `Asistí con mis compañeros al Congreso Nacional de Cirugía ASPACI 2026. Fueron tres días con más de 50 ponencias de profesores nacionales e internacionales, y tres precongresos con cirugía en vivo, donde se pudieron ver procedimientos complejos guiados en tiempo real por expertos. En total participaron 573 personas.
+
+Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con experiencia y ver de cerca las distintas áreas de la cirugía en las que nos podemos formar. En los stands también pudimos conocer tecnología quirúrgica: en uno nos enseñaron el uso de la cirugía robótica con un simulador.`,
+    partes: [
+      { foto: "extra-aspaci-grupo.jpg" },
+      { foto: "extra-aspaci-robotica.jpg" },
+      // Cuando llegue el certificado:  { sub: "Certificado", certificado: "nombre-del-archivo.pdf" },
+    ] },
   { titulo: "Asistencia a la XXIX Jornada Científica",
     descripcion: `Asistí a la XXIX Jornada Científica de la Facultad de Medicina de la Universidad de Panamá, realizada en la ciudad de Panamá los días 18 y 19 de septiembre de 2026.
 
@@ -1871,7 +1882,7 @@ Como estudiantes, fue un espacio para escuchar conferencias, conocer la investig
 Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastroenterólogo de Mayo Clinic Jacksonville, y tuvo el aval del Colegio Médico con 20 horas de créditos.`,
     partes: [
       { foto: "extra-gastro-auditorio.jpg" },
-      { foto: "extra-gastro-grupo.jpg" },
+      { foto: "extra-gastro-grupo.jpg", peso: 1.6 },
       { certificado: "extra-gastro-certificado.jpg" },
     ] },
   { titulo: "Jornada de tamizaje en Las Trancas",
@@ -1879,15 +1890,6 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
     partes: [
       { foto: "extra-tamizaje-grupo.jpg" },
       { foto: "extra-tamizaje-actividad.jpg" },
-    ] },
-  { titulo: "Asistencia al Congreso de Cirugía ASPACI 2026",
-    descripcion: `Asistí con mis compañeros al Congreso Nacional de Cirugía ASPACI 2026. Fueron tres días con más de 50 ponencias de profesores nacionales e internacionales, y tres precongresos con cirugía en vivo, donde se pudieron ver procedimientos complejos guiados en tiempo real por expertos. En total participaron 573 personas.
-
-Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con experiencia y ver de cerca las distintas áreas de la cirugía en las que nos podemos formar. En los stands también pudimos conocer tecnología quirúrgica: en uno nos enseñaron el uso de la cirugía robótica con un simulador.`,
-    partes: [
-      { foto: "extra-aspaci-grupo.jpg" },
-      { foto: "extra-aspaci-robotica.jpg" },
-      // Cuando llegue el certificado:  { sub: "Certificado", certificado: "nombre-del-archivo.pdf" },
     ] },
 ];
 
@@ -3014,7 +3016,7 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
       }).join("");
       return '<article class="rp-card tc-' + (i % 3) + '"><h2 class="rp-tt">' + esc(t.titulo) + "</h2>" +
         (t.descripcion ? '<div class="cuerpo tr-desc ex-desc">' + fmt(t.descripcion) + "</div>" : "") +
-        (ps ? '<div class="ex-partes">' + ps + "</div>" : "") + "</article>";
+        (ps ? '<div class="ex-partes"' + ((t.partes || []).some((x) => x.peso) ? ' style="--cols: ' + (t.partes || []).map((x) => (x.peso || 1) + "fr").join(" ") + '"' : "") + ">" + ps + "</div>" : "") + "</article>";
     }).join("");
     return cab("Extras", "") + '<div class="wrap pagina rp-wrap">' + cuerpo + "</div>";
   }
