@@ -1255,6 +1255,7 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
 .ex-partes .ex-foto img { height: 360px; object-fit: cover; }
 .ex-partes .ex-cert img { object-fit: contain; background: #fff; }
 .ex-partes[style] { grid-auto-flow: row; grid-template-columns: var(--cols); }
+.ex-partes.ex-nat .ex-foto img { height: auto; }
 @media (max-width: 760px) { .ex-partes[style] { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .ex-partes { grid-auto-flow: row; grid-template-columns: 1fr; } .ex-partes .ex-foto img, .ex-cert-vacio { height: 240px; } }
 </style>
@@ -1880,10 +1881,11 @@ Como estudiantes, fue un espacio para escuchar conferencias, conocer la investig
     descripcion: `Participé en el XXX Congreso Centroamericano y del Caribe de Gastroenterología y Endoscopía Digestiva, organizado por la Asociación Panameña de Gastroenterología y Endoscopía Digestiva (APGED) del 20 al 22 de agosto de 2026 en la ciudad de Panamá. Junto a él se realizaron el XIII Congreso Nacional de Gastroenterología y Endoscopía Digestiva, el V Congreso Centroamericano y del Caribe de Gastropediatría y el X Congreso Panameño de Nutrición Clínica y Metabolismo.
 
 Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastroenterólogo de Mayo Clinic Jacksonville.`,
+    natural: true,   // cada foto con su forma (horizontal o vertical), todas a la misma altura
     partes: [
-      { foto: "extra-gastro-auditorio.jpg" },
-      { foto: "extra-gastro-grupo.jpg", peso: 1.6 },
-      { certificado: "extra-gastro-certificado.jpg" },
+      { foto: "extra-gastro-auditorio.jpg", peso: 1.333 },
+      { foto: "extra-gastro-grupo.jpg?v=2", peso: 0.75 },
+      { certificado: "extra-gastro-certificado.jpg?v=2", peso: 1.308 },
     ] },
   { titulo: "Jornada de tamizaje en Las Trancas",
     descripcion: `Participé junto a otros estudiantes de medicina en una jornada de tamizaje de salud para la comunidad de Las Trancas.`,
@@ -3016,7 +3018,7 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
       }).join("");
       return '<article class="rp-card tc-' + (i % 3) + '"><h2 class="rp-tt">' + esc(t.titulo) + "</h2>" +
         (t.descripcion ? '<div class="cuerpo tr-desc ex-desc">' + fmt(t.descripcion) + "</div>" : "") +
-        (ps ? '<div class="ex-partes"' + ((t.partes || []).some((x) => x.peso) ? ' style="--cols: ' + (t.partes || []).map((x) => (x.peso || 1) + "fr").join(" ") + '"' : "") + ">" + ps + "</div>" : "") + "</article>";
+        (ps ? '<div class="ex-partes' + (t.natural ? " ex-nat" : "") + '"' + ((t.partes || []).some((x) => x.peso) ? ' style="--cols: ' + (t.partes || []).map((x) => (x.peso || 1) + "fr").join(" ") + '"' : "") + ">" + ps + "</div>" : "") + "</article>";
     }).join("");
     return cab("Extras", "") + '<div class="wrap pagina rp-wrap">' + cuerpo + "</div>";
   }
