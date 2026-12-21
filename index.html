@@ -1253,6 +1253,7 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
 .ex-cert-vacio { aspect-ratio: auto; height: 300px; }
 .ex-partes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: .6rem; }
 .ex-partes .ex-foto img { height: 360px; object-fit: cover; }
+.ex-partes .ex-cert img { object-fit: contain; background: #fff; }
 @media (max-width: 760px) { .ex-partes { grid-auto-flow: row; grid-template-columns: 1fr; } .ex-partes .ex-foto img, .ex-cert-vacio { height: 240px; } }
 </style>
 </head>
@@ -1856,6 +1857,29 @@ const TRABAJOS = [
    Lo que quieras: guías, algoritmos, resúmenes de otros temas, enlaces útiles, etc.
    { titulo: "Nudos quirúrgicos", descripcion: "Guía rápida.", foto: "nudos.jpg", archivo: "nudos.pdf", enlace: "" } */
 const EXTRAS = [
+  { titulo: "Asistencia a la XXIX Jornada Científica",
+    descripcion: `Asistí a la XXIX Jornada Científica de la Facultad de Medicina de la Universidad de Panamá, realizada en la ciudad de Panamá los días 18 y 19 de septiembre de 2026.
+
+Como estudiantes, fue un espacio para escuchar conferencias, conocer la investigación que se hace en nuestra facultad y compartir con compañeros de otros años.`,
+    partes: [
+      { foto: "extra-jornada-grupo.jpg" },
+      { certificado: "extra-jornada-certificado.jpg" },
+    ] },
+  { titulo: "Congreso de Gastroenterología",
+    descripcion: `Participé en el XXX Congreso Centroamericano y del Caribe de Gastroenterología y Endoscopía Digestiva, organizado por la Asociación Panameña de Gastroenterología y Endoscopía Digestiva (APGED) del 20 al 22 de agosto de 2026 en la ciudad de Panamá. Junto a él se realizaron el XIII Congreso Nacional de Gastroenterología y Endoscopía Digestiva, el V Congreso Centroamericano y del Caribe de Gastropediatría y el X Congreso Panameño de Nutrición Clínica y Metabolismo.
+
+Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastroenterólogo de Mayo Clinic Jacksonville, y tuvo el aval del Colegio Médico con 20 horas de créditos.`,
+    partes: [
+      { foto: "extra-gastro-auditorio.jpg" },
+      { foto: "extra-gastro-grupo.jpg" },
+      { certificado: "extra-gastro-certificado.jpg" },
+    ] },
+  { titulo: "Jornada de tamizaje en Las Trancas",
+    descripcion: `Participé junto a otros estudiantes de medicina en una jornada de tamizaje de salud para la comunidad de Las Trancas.`,
+    partes: [
+      { foto: "extra-tamizaje-grupo.jpg" },
+      { foto: "extra-tamizaje-actividad.jpg" },
+    ] },
   { titulo: "Asistencia al Congreso de Cirugía ASPACI 2026",
     descripcion: `Asistí con mis compañeros al Congreso Nacional de Cirugía ASPACI 2026. Fueron tres días con más de 50 ponencias de profesores nacionales e internacionales, y tres precongresos con cirugía en vivo, donde se pudieron ver procedimientos complejos guiados en tiempo real por expertos. En total participaron 573 personas.
 
@@ -2984,7 +3008,7 @@ Como estudiantes de medicina, fue una oportunidad para escuchar a cirujanos con 
         else if (x.pdf) h = pdfsHtml(x.pdf, x.sub || t.titulo);
         else if ("certificado" in x) {
           if (!x.certificado) h = '<div class="tr-yt-vacio ex-cert-vacio"><span>Aquí va el certificado</span></div>';
-          else h = /\.pdf(\?|$)/i.test(x.certificado) ? pdfsHtml(x.certificado, "Certificado") : '<div class="ex-foto">' + imgHtml(x.certificado, "Certificado") + "</div>";
+          else h = /\.pdf(\?|$)/i.test(x.certificado) ? pdfsHtml(x.certificado, "Certificado") : '<div class="ex-foto ex-cert">' + imgHtml(x.certificado, "Certificado") + "</div>";
         } else if ("youtube" in x) h = x.youtube ? ytHtml(x.youtube) : '<div class="tr-yt-vacio"><span>Aquí va el video de YouTube</span></div>';
         return h ? '<div class="tr-parte' + (x.ancho ? " ex-ancho" : "") + '">' + sub(x.sub) + h + "</div>" : "";
       }).join("");
