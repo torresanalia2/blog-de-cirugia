@@ -1292,9 +1292,9 @@ video:fullscreen, video:-webkit-full-screen { position: static !important; inset
       <a href="#/clases" data-r="clases">Clases</a>
       <a href="#/talleres" data-r="talleres">Talleres</a>
       <a href="#/rotaciones" data-r="rotaciones">Rotaciones</a>
-      <a href="#/multimedia" data-r="multimedia">Multimedia</a>
       <a href="#/trabajos" data-r="trabajos">Trabajos</a>
       <a href="#/extras" data-r="extras">Extras</a>
+      <a href="#/multimedia" data-r="multimedia">Multimedia</a>
     </nav>
   </header>
 
@@ -2177,9 +2177,9 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
       ["#/clases", "Clases", pl(total, "clase", "clases") + " en " + pl(semanasTotal, "semana", "semanas")],
       ["#/talleres", "Talleres", pl(TALLERES.length, "taller", "talleres")],
       ["#/rotaciones", "Rotaciones", pl(ROTACION.semanas.length, "semana", "semanas") + " en el " + ROTACION.hospital],
-      ["#/multimedia", "Multimedia", "Fotos y videos"],
       ["#/trabajos", "Trabajos", TRABAJOS.length ? pl(TRABAJOS.length, "trabajo", "trabajos") : "Mis trabajos de la materia"],
       ["#/extras", "Extras", "Actividades extracurriculares"],
+      ["#/multimedia", "Multimedia", "Fotos y videos"],
     ].map((a) => '<li><a class="atajo" href="' + a[0] + '"><b>' + esc(a[1]) + "</b><span>" + esc(a[2]) + "</span></a></li>").join("");
 
     return (
