@@ -3055,7 +3055,7 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
     cont.classList.add("mm-cols");
     emparejarCollage();
   }
-  // Alarga la última foto de cada columna para que todas terminen a la misma altura (final parejo)
+  // Agranda un poco las fotos de las columnas más cortas para que todas terminen a la misma altura (final parejo)
   function emparejarCollage() {
     const cont = document.querySelector(".mm-collage.mm-cols");
     if (!cont) return;
@@ -3069,9 +3069,10 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
     const H = Math.max(...datos.map((d) => d.total));
     datos.forEach((d) => {
       d.figs.forEach((f) => { const b = f.querySelector(".foto"); if (b) { b.style.height = ""; b.classList.remove("mm-estira"); } });
-      const ult = d.figs[d.figs.length - 1]; if (!ult) return;
-      const b = ult.querySelector(".foto");
-      if (b && H - d.total > 1) { b.style.height = Math.round(d.hs[d.hs.length - 1] + H - d.total) + "px"; b.classList.add("mm-estira"); }
+      if (!d.figs.length || H - d.total <= 1) return;
+      // el espacio que falta se reparte entre todas las fotos de la columna (cada una crece un poquito)
+      const suma = d.hs.reduce((x, y) => x + y, 0), k = (suma + H - d.total) / suma;
+      d.figs.forEach((f, i) => { const b = f.querySelector(".foto"); if (b) { b.style.height = (d.hs[i] * k).toFixed(1) + "px"; b.classList.add("mm-estira"); } });
     });
   }
   window.addEventListener("resize", () => { if (document.querySelector(".mm-collage")) { acomodarCollage(); emparejarCollage(); } });
