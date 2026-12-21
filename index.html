@@ -2303,7 +2303,7 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
       '<figcaption><span class="hp-cont" aria-live="polite"></span></figcaption></figure></div>';
   }
   function bindClases() {
-    $$("[data-vista]").forEach((b) => b.addEventListener("click", () => { store.set("vistaClases", b.getAttribute("data-vista")); render(); }));
+    $$("[data-vista]").forEach((b) => b.addEventListener("click", () => { vistaClases = b.getAttribute("data-vista"); render(); }));
     const fig = $(".res-completo");
     if (!fig) return;
     const P = todasLasPaginas(), N = P.length;
@@ -2349,7 +2349,7 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
       if (!lista.length) continue;
       semanas += '<section class="sem"><h2><span class="hl">Semana ' + s + "</span><small>" + pl(lista.length, "tema", "temas") + "</small></h2><ol>" + lista.map(rowHtml).join("") + "</ol></section>";
     }
-    const modo = store.get("vistaClases", "temas") === "completo" ? "completo" : "temas";
+    const modo = vistaClases === "completo" ? "completo" : "temas";
     const tabs = '<div class="vista-tabs" role="tablist" aria-label="Cómo ver los resúmenes">' +
       '<button type="button" role="tab" data-vista="temas" aria-selected="' + (modo === "temas") + '">Divididos por temas</button>' +
       '<button type="button" role="tab" data-vista="completo" aria-selected="' + (modo === "completo") + '">Resumen completo</button></div>';
@@ -3148,9 +3148,13 @@ Contó con ponentes nacionales e internacionales, como el Dr. Brian Lacy, gastro
     });
   }
 
+  // Vista de Clases: siempre empieza en "Divididos por temas" al entrar desde otra sección
+  let vistaClases = "temas", rutaPrevia = null;
   function renderInterno(scroll) {
     const r = parseRoute();
     const ruta0 = r.parts[0] || "";
+    if (ruta0 === "clases" && rutaPrevia !== "clases") vistaClases = "temas";
+    rutaPrevia = ruta0;
     let html = "", despues = null, titulo = PERFIL.blog + " - " + PERFIL.nombre;
     const t = (x) => x + " - " + PERFIL.blog;
 
